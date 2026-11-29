@@ -1,5 +1,52 @@
 class SalonOwner::AppointmentsController < ApplicationController
+  before_action :authenticate_user!
+  before_action :require_salon_owner!
   before_action :set_appointment, only: [ :show, :confirm, :complete, :cancel, :update_attendance, :record_payment ]
+
+  CALENDAR_VIEWS = %w[day week month].freeze
+
+  # Day / week / month calendar of the owner's appointments.
+  #   GET /salon_owner/appointments/calendar?view=week&date=2026-12-03&salon_id=1&staff_member_id=2&status=confirmed
+  def calendar
+    @view = CALENDAR_VIEWS.include?(params[:view]) ? params[:view] : "week"
+    @date = parse_date(params[:date]) || Time.zone.today
+
+    @owner_salons = current_user.salons.order(:name)
+    @selected_salon = @owner_salons.find_by(id: params[:salon_id])
+
+    staff_scope = StaffMember.where(salon_id: (@selected_salon ? @selected_salon.id : @owner_salons.select(:id)))
+    @staff_options = staff_scope.includes(:salon).order(:name)
+    @selected_staff = @staff_options.find_by(id: params[:staff_member_id])
+
+    @staff_colors = @staff_options.each_with_index.to_h do |staff, index|
+      [ staff.id, CalendarHelper::STAFF_COLORS[index % CalendarHelper::STAFF_COLORS.size] ]
+    end
+
+    @range_start, @range_end = calendar_range(@view, @date)
+
+    appointments = Appointment
+      .joins(:salon)
+      .where(salons: { user_id: current_user.id })
+      .where(appointment_at: @range_start.beginning_of_day..@range_end.end_of_day)
+      .includes(:user, :staff_member, :service, :salon, appointment_services: :service)
+      .order(:appointment_at)
+
+    appointments = appointments.where(salon_id: @selected_salon.id) if @selected_salon
+    appointments = appointments.where(staff_member_id: @selected_staff.id) if @selected_staff
+
+    @status = params[:status].to_s
+    appointments =
+      case @status
+      when "all" then appointments
+      when *Appointment::STATUSES then appointments.where(status: @status)
+      else
+        @status = ""
+        appointments.where.not(status: "cancelled") # default: hide cancelled
+      end
+
+    @appointments = appointments.to_a
+    @appointments_by_date = @appointments.group_by { |appointment| appointment.appointment_at.to_date }
+  end
 
   def index
     @appointments = Appointment
@@ -210,5 +257,21 @@ class SalonOwner::AppointmentsController < ApplicationController
       .joins(:salon)
       .where(salons: { user_id: current_user.id })
       .find(params[:id])
+  end
+
+  def parse_date(value)
+    Date.iso8601(value.to_s)
+  rescue Date::Error
+    nil
+  end
+
+  # Week starts on Sunday; the month range is padded to whole weeks so the
+  # month grid can show leading/trailing days.
+  def calendar_range(view, date)
+    case view
+    when "day" then [ date, date ]
+    when "week" then [ date.beginning_of_week(:sunday), date.end_of_week(:sunday) ]
+    else [ date.beginning_of_month.beginning_of_week(:sunday), date.end_of_month.end_of_week(:sunday) ]
+    end
   end
 end

@@ -1,0 +1,62 @@
+<%# Locals: columns (Array of Hash), start_hour, end_hour %>
+<% px = CalendarHelper::PX_PER_HOUR %>
+<% total_height = (end_hour - start_hour) * px %>
+
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="grid min-w-max"
+       style="grid-template-columns: 4rem repeat(<%= columns.size %>, minmax(9rem, 1fr));">
+
+    <!-- Header row -->
+    <div class="sticky left-0 z-20 border-b border-slate-200 bg-white"></div>
+    <% columns.each do |column| %>
+      <div class="border-b border-l border-slate-200 px-2 py-2 text-center <%= column[:today] ? 'bg-violet-50' : 'bg-slate-50' %>">
+        <% if column[:link] %>
+          <%= link_to column[:link], class: "block hover:text-violet-700" do %>
+            <p class="text-xs font-semibold uppercase tracking-wide <%= column[:today] ? 'text-violet-700' : 'text-slate-500' %>"><%= column[:label] %></p>
+            <p class="text-sm font-bold <%= column[:today] ? 'text-violet-700' : 'text-slate-900' %>"><%= column[:sub] %></p>
+          <% end %>
+        <% else %>
+          <p class="truncate text-sm font-bold text-slate-900"><%= column[:label] %></p>
+          <% if column[:sub] %>
+            <p class="truncate text-xs text-slate-500"><%= column[:sub] %></p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Hour labels -->
+    <div class="sticky left-0 z-10 bg-white">
+      <% (start_hour...end_hour).each do |hour| %>
+        <div class="pr-2 text-right text-xs text-slate-400" style="height: <%= px %>px;">
+          <span class="relative -top-2"><%= Time.zone.local(2000, 1, 1, hour).strftime("%I %p") %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Day / staff columns -->
+    <% columns.each do |column| %>
+      <div class="relative border-l border-slate-200 <%= column[:today] ? 'bg-violet-50/40' : '' %>" style="height: <%= total_height %>px;">
+        <% (start_hour...end_hour).each do |hour| %>
+          <div class="border-t border-slate-100" style="height: <%= px %>px;"></div>
+        <% end %>
+
+        <% calendar_lanes(column[:appointments]).each do |entry| %>
+          <% appointment = entry[:appointment] %>
+          <%= link_to salon_owner_appointment_path(appointment),
+              class: "absolute overflow-hidden rounded-md border-l-4 border px-1.5 py-1 text-xs leading-tight shadow-sm transition hover:z-10 hover:shadow-md #{calendar_color_for(appointment, @staff_colors)} #{calendar_status_classes(appointment)}",
+              style: calendar_block_style(appointment, start_hour: start_hour, end_hour: end_hour, lane: entry[:lane], lanes: entry[:lanes]),
+              title: "#{appointment.service_names.join(', ')} · #{appointment.user.name} · #{appointment.status.humanize}" do %>
+            <p class="truncate font-semibold">
+              <%= appointment.appointment_at.strftime("%I:%M") %>–<%= appointment.ends_at.in_time_zone.strftime("%I:%M %p") %>
+            </p>
+            <p class="truncate"><%= appointment.service_names.join(", ") %></p>
+            <p class="truncate opacity-80"><%= appointment.user.name %></p>
+            <% if appointment.staff_member && !column[:key].start_with?("staff-") %>
+              <p class="truncate opacity-80"><%= appointment.staff_member.name %></p>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

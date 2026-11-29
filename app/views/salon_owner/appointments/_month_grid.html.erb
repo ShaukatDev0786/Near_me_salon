@@ -1,0 +1,46 @@
+<%# Locals: nav (lambda building calendar URLs) %>
+<% days = (@range_start..@range_end).to_a %>
+<% max_chips = 3 %>
+
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="min-w-[44rem]">
+    <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+      <% %w[Sun Mon Tue Wed Thu Fri Sat].each do |name| %>
+        <div class="py-2"><%= name %></div>
+      <% end %>
+    </div>
+
+    <div class="grid grid-cols-7">
+      <% days.each do |day| %>
+        <% day_appointments = @appointments_by_date.fetch(day, []) %>
+        <% in_month = day.month == @date.month %>
+        <% is_today = day == Time.zone.today %>
+
+        <div class="min-h-28 border-b border-l border-slate-100 p-1.5 <%= in_month ? 'bg-white' : 'bg-slate-50/70' %>">
+          <div class="mb-1 flex items-center justify-between">
+            <%= link_to day.day.to_s, nav.call(view: "day", date: day.iso8601),
+                class: "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold #{is_today ? 'bg-violet-600 text-white' : (in_month ? 'text-slate-700 hover:bg-slate-100' : 'text-slate-400 hover:bg-slate-100')}" %>
+            <% if day_appointments.any? %>
+              <span class="text-[10px] font-medium text-slate-400"><%= day_appointments.size %></span>
+            <% end %>
+          </div>
+
+          <div class="space-y-1">
+            <% day_appointments.first(max_chips).each do |appointment| %>
+              <%= link_to salon_owner_appointment_path(appointment),
+                  class: "block truncate rounded border-l-4 border px-1.5 py-0.5 text-[11px] leading-tight #{calendar_color_for(appointment, @staff_colors)} #{calendar_status_classes(appointment)}",
+                  title: "#{appointment.service_names.join(', ')} · #{appointment.user.name}" do %>
+                <%= appointment.appointment_at.strftime("%I:%M %p") %> · <%= appointment.user.name %>
+              <% end %>
+            <% end %>
+
+            <% if day_appointments.size > max_chips %>
+              <%= link_to "+#{day_appointments.size - max_chips} more", nav.call(view: "day", date: day.iso8601),
+                  class: "block px-1 text-[11px] font-semibold text-violet-700 hover:underline" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

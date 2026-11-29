@@ -1,0 +1,163 @@
+<%
+  nav = lambda do |overrides = {}|
+    calendar_salon_owner_appointments_path(
+      {
+        view: @view,
+        date: @date.iso8601,
+        salon_id: @selected_salon&.id,
+        staff_member_id: @selected_staff&.id,
+        status: @status.presence
+      }.compact.merge(overrides)
+    )
+  end
+
+  start_hour, end_hour = calendar_hour_range(@appointments)
+  multiple_salons = @owner_salons.size > 1
+%>
+
+<div class="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl">
+
+    <!-- Header -->
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-wider text-violet-600">Salon Management</p>
+        <h1 class="mt-1 break-words text-2xl font-bold text-slate-900">Appointment Calendar</h1>
+        <p class="mt-1 text-sm text-slate-500">See who is booked, with whom and when. Click an appointment to manage it.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <%= link_to salon_owner_appointments_path,
+          class: "inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100" do %>
+          List view
+        <% end %>
+        <%= link_to salon_owner_dashboard_path,
+          class: "inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100" do %>
+          Dashboard
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-2">
+          <%= link_to "←", nav.call(date: calendar_step(@view, @date, -1).iso8601),
+              class: "rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50",
+              "aria-label": "Previous" %>
+          <%= link_to "Today", nav.call(date: Time.zone.today.iso8601),
+              class: "rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" %>
+          <%= link_to "→", nav.call(date: calendar_step(@view, @date, 1).iso8601),
+              class: "rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50",
+              "aria-label": "Next" %>
+          <h2 class="ml-2 text-lg font-bold text-slate-900"><%= calendar_title(@view, @date) %></h2>
+        </div>
+
+        <div class="inline-flex w-fit rounded-lg border border-slate-200 bg-slate-50 p-1">
+          <% SalonOwner::AppointmentsController::CALENDAR_VIEWS.each do |name| %>
+            <%= link_to name.capitalize, nav.call(view: name),
+                class: "rounded-md px-4 py-1.5 text-sm font-semibold transition #{@view == name ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}" %>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <%= form_with url: calendar_salon_owner_appointments_path, method: :get,
+          data: { controller: "auto-submit" },
+          class: "mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3" do |form| %>
+        <%= hidden_field_tag :view, @view, id: nil %>
+        <%= hidden_field_tag :date, @date.iso8601, id: nil %>
+
+        <div>
+          <%= form.label :salon_id, "Salon", class: "mb-1 block text-xs font-medium text-slate-600" %>
+          <%= form.select :salon_id,
+              options_for_select([ [ "All salons", "" ] ] + @owner_salons.map { |salon| [ salon.name, salon.id ] }, @selected_salon&.id),
+              {},
+              data: { action: "change->auto-submit#submit" },
+              class: "h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100" %>
+        </div>
+
+        <div>
+          <%= form.label :staff_member_id, "Staff member", class: "mb-1 block text-xs font-medium text-slate-600" %>
+          <%= form.select :staff_member_id,
+              options_for_select(
+                [ [ "All staff", "" ] ] + @staff_options.map { |staff| [ (multiple_salons && !@selected_salon ? "#{staff.name} (#{staff.salon.name})" : staff.name), staff.id ] },
+                @selected_staff&.id
+              ),
+              {},
+              data: { action: "change->auto-submit#submit" },
+              class: "h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100" %>
+        </div>
+
+        <div>
+          <%= form.label :status, "Status", class: "mb-1 block text-xs font-medium text-slate-600" %>
+          <%= form.select :status,
+              options_for_select(
+                [ [ "Active (hides cancelled)", "" ] ] +
+                  Appointment::STATUSES.map { |status| [ status.humanize, status ] } +
+                  [ [ "All, including cancelled", "all" ] ],
+                @status
+              ),
+              {},
+              data: { action: "change->auto-submit#submit" },
+              class: "h-10 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-100" %>
+        </div>
+      <% end %>
+
+      <!-- Legend -->
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+        <% @staff_options.select(&:active?).each do |staff| %>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded border <%= @staff_colors[staff.id] %>"></span><%= staff.name %>
+          </span>
+        <% end %>
+        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border <%= CalendarHelper::UNASSIGNED_COLOR %>"></span>Unassigned</span>
+        <span class="ml-auto inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded border border-dashed border-slate-500"></span>Pending (dashed)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded border border-slate-500"></span>Confirmed</span>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <% if @view == "month" %>
+      <%= render "salon_owner/appointments/month_grid", nav: nav %>
+
+    <% elsif @view == "week" %>
+      <%
+        days = (@range_start..@range_end).to_a
+        columns = days.map do |day|
+          {
+            key: day.iso8601,
+            label: day.strftime("%a"),
+            sub: day.strftime("%d %b"),
+            today: day == Time.zone.today,
+            link: nav.call(view: "day", date: day.iso8601),
+            appointments: @appointments_by_date.fetch(day, [])
+          }
+        end
+      %>
+      <%= render "salon_owner/appointments/time_grid", columns: columns, start_hour: start_hour, end_hour: end_hour %>
+
+    <% else %>
+      <%
+        day_appointments = @appointments_by_date.fetch(@date, [])
+        staff_columns = @staff_options.select { |staff| staff.active? || day_appointments.any? { |a| a.staff_member_id == staff.id } }
+        columns = staff_columns.map do |staff|
+          {
+            key: "staff-#{staff.id}",
+            label: staff.name,
+            sub: (multiple_salons && !@selected_salon ? staff.salon.name : nil),
+            today: false,
+            appointments: day_appointments.select { |a| a.staff_member_id == staff.id }
+          }
+        end
+        unassigned = day_appointments.select { |a| a.staff_member_id.nil? }
+        columns << { key: "unassigned", label: "Unassigned", sub: nil, today: false, appointments: unassigned } if unassigned.any? || columns.empty?
+      %>
+      <%= render "salon_owner/appointments/time_grid", columns: columns, start_hour: start_hour, end_hour: end_hour %>
+    <% end %>
+
+    <% if @appointments.empty? %>
+      <p class="mt-4 text-center text-sm text-slate-500">No appointments in this period for the selected filters.</p>
+    <% end %>
+  </div>
+</div>
