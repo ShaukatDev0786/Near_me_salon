@@ -1,4 +1,3 @@
-
 class AppointmentsController < ApplicationController
   # Only logged-in customers can book appointments.
   before_action :authenticate_user!
@@ -11,108 +10,44 @@ class AppointmentsController < ApplicationController
   # Show the current customer's appointments.
   def index
     @appointments = current_user.appointments
-      .includes(:salon, :service)
+      .includes(:salon, :service, :staff_member)
       .order(appointment_at: :desc)
   end
 
-  # Display the booking form.
+  # Booking page: pick date, time slot and staff for the chosen services.
   def new
     @appointment = current_user.appointments.build
-    @services = @salon.services.where(active: true).order(:name)
-
-    selected_ids = Array(params[:service_ids]).reject(&:blank?).map(&:to_s).uniq
-    selected_ids = [ params[:service_id].to_s ] if selected_ids.empty? && params[:service_id].present?
-
-    @selected_services = @services.where(id: selected_ids)
+    load_services
   end
 
-  # Save a new appointment.
+  # Save a new appointment. All availability rules are re-checked on the
+  # server inside Booking::Scheduler (transaction + row locks).
   def create
-    @services = @salon.services.where(active: true).order(:name)
+    load_services
+    @appointment = current_user.appointments.build(notes: appointment_params[:notes])
 
-    selected_ids = Array(params[:service_ids]).reject(&:blank?).map(&:to_s).uniq
-
-    if selected_ids.empty? && params.dig(:appointment, :service_id).present?
-      selected_ids = [ params.dig(:appointment, :service_id).to_s ]
-    end
-
-    @selected_services = @services.where(id: selected_ids)
-
-    @appointment = current_user.appointments.build(appointment_params)
-    @appointment.salon = @salon
-    @appointment.status = "pending"
-
-    unless selected_ids.any? && @selected_services.size == selected_ids.size
+    unless @selected_ids.any? && @selected_services.size == @selected_ids.size
       @appointment.errors.add(:service, "selection is invalid or unavailable")
       render :new, status: :unprocessable_entity
       return
     end
 
-    unless @selected_services.all? { |service| service.active? && service.salon_id == @salon.id }
-      @appointment.errors.add(:service, "must be active and belong to this salon")
+    result = Booking::Scheduler.new(
+      user: current_user,
+      salon: @salon,
+      services: @selected_services,
+      start_time: parse_start_time,
+      staff_member_id: params[:staff_member_id],
+      notes: appointment_params[:notes]
+    ).call
+
+    if result.success?
+      AppointmentMailer.booking_confirmation(result.appointment).deliver_later
+      redirect_to appointments_path, notice: "Appointment booked successfully."
+    else
+      @appointment.errors.add(:base, result.error)
       render :new, status: :unprocessable_entity
-      return
     end
-
-    @appointment.service = @selected_services.first
-
-    total_duration = @selected_services.sum { |service| service.duration.to_i }
-
-    if @appointment.appointment_at.blank? || @appointment.appointment_at <= Time.current
-      @appointment.errors.add(:appointment_at, "must be in the future")
-      render :new, status: :unprocessable_entity
-      return
-    end
-
-    assigned = false
-
-    begin
-      Appointment.transaction do
-        @salon.staff_members.where(active: true).order(:id).each do |staff|
-          staff.with_lock do
-            next unless staff.available_for?(
-              @appointment.appointment_at,
-              total_duration
-            )
-
-            @appointment.staff_member = staff
-            @appointment.save!
-
-            @selected_services.each do |service|
-              @appointment.appointment_services.create!(
-                service: service,
-                price: service.price,
-                duration: service.duration
-              )
-            end
-
-            assigned = true
-          end
-
-          break if assigned
-        end
-
-        raise ActiveRecord::Rollback unless assigned
-      end
-    rescue ActiveRecord::RecordInvalid => e
-      @appointment.errors.add(
-        :base,
-        e.record.errors.full_messages.join(", ")
-      )
-      render :new, status: :unprocessable_entity
-      return
-    end
-
-    unless assigned
-      @appointment.errors.add(
-        :appointment_at,
-        "has no available staff member at this time. Please choose another time."
-      )
-      render :new, status: :unprocessable_entity
-      return
-    end
-    AppointmentMailer.booking_confirmation(@appointment).deliver_later
-    redirect_to appointments_path, notice: "Appointment booked successfully."
   end
 
   # Display one of the current customer's appointments.
@@ -156,7 +91,25 @@ class AppointmentsController < ApplicationController
     @appointment = current_user.appointments.find(params[:id])
   end
 
+  def load_services
+    @services = @salon.services.where(active: true).order(:name)
+
+    @selected_ids = Array(params[:service_ids]).reject(&:blank?).map(&:to_s).uniq
+    @selected_ids = [ params[:service_id].to_s ] if @selected_ids.empty? && params[:service_id].present?
+
+    @selected_services = @services.where(id: @selected_ids).to_a
+    @total_duration = @selected_services.sum { |service| service.duration.to_i }
+    @total_price = @selected_services.sum { |service| service.price.to_d }
+  end
+
+  def parse_start_time
+    value = params.dig(:appointment, :appointment_at).to_s
+    value.present? ? Time.zone.parse(value) : nil
+  rescue ArgumentError
+    nil
+  end
+
   def appointment_params
-    params.require(:appointment).permit(:service_id, :appointment_at, :notes)
+    params.fetch(:appointment, {}).permit(:notes)
   end
 end

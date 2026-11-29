@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_170527) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_115245) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,11 +43,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_170527) do
     t.datetime "admin_reviewed_at"
     t.text "admin_notes"
     t.bigint "staff_member_id"
+    t.datetime "ends_at", null: false
     t.index ["approval_status"], name: "index_appointments_on_approval_status"
     t.index ["attendance_status"], name: "index_appointments_on_attendance_status"
     t.index ["payment_status"], name: "index_appointments_on_payment_status"
     t.index ["salon_id"], name: "index_appointments_on_salon_id"
     t.index ["service_id"], name: "index_appointments_on_service_id"
+    t.index ["staff_member_id", "appointment_at", "ends_at"], name: "index_appointments_on_staff_and_time_range"
     t.index ["staff_member_id"], name: "index_appointments_on_staff_member_id"
     t.index ["user_id"], name: "index_appointments_on_user_id"
   end

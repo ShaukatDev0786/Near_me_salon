@@ -41,6 +41,7 @@ Rails.application.routes.draw do
   resources :salons do
     resources :services, except: [ :show ]
     resources :appointments, only: [ :new, :create ]
+    resource :availability, only: [ :show ]   # NEW: JSON for the booking calendar
   end
 
   resources :appointments, only: [ :index, :show ] do
@@ -51,6 +52,10 @@ Rails.application.routes.draw do
 
   namespace :salon_owner do
     resources :appointments, only: [ :index, :show ] do
+      collection do                            # NEW: owner calendar
+        get :calendar
+      end
+
       member do
         patch :confirm
         patch :complete

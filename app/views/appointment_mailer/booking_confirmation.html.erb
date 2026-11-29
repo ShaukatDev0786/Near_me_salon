@@ -2,15 +2,20 @@
 
 <p>Hello <%= @customer.name %>,</p>
 
-<p>Your appointment has been booked successfully!</p>
+<p>Your appointment has been booked successfully! Please be available at the time below.</p>
 
 <h2>Appointment Details</h2>
 
 <ul>
   <li><strong>Salon:</strong> <%= @salon.name %></li>
+  <li><strong>Address:</strong> <%= @salon.address %>, <%= @salon.city %> <%= @salon.pincode %></li>
   <li><strong>Service:</strong> <%= @appointment.booked_services.map(&:name).presence&.join(", ") || @appointment.service.name %></li>
-  <li><strong>Date and Time:</strong> <%= @appointment.appointment_at.strftime("%d %B %Y at %I:%M %p") %></li>
-  <li><strong>Status:</strong> <%= @appointment.status.humanize %></li>
+  <li><strong>Date:</strong> <%= @appointment.appointment_at.strftime("%A, %d %B %Y") %></li>
+  <li><strong>Time:</strong> <%= @appointment.appointment_at.strftime("%I:%M %p") %> – <%= @appointment.ends_at.in_time_zone.strftime("%I:%M %p") %></li>
+  <% if @appointment.staff_member.present? %>
+    <li><strong>Staff:</strong> <%= @appointment.staff_member.name %></li>
+  <% end %>
+  <li><strong>Status:</strong> <%= @appointment.status.humanize %> (the salon will confirm your booking)</li>
 </ul>
 
 <p>Thank you for choosing NearMe Salon!</p>

@@ -1,3 +1,19 @@
+<% calendar_data = if @selected_services.any?
+     {
+       controller: "booking-calendar",
+       booking_calendar_url_value: salon_availability_path(@salon),
+       booking_calendar_service_ids_value: @selected_services.map(&:id).to_json,
+       booking_calendar_today_value: Time.zone.today.iso8601,
+       booking_calendar_max_date_value: (Time.zone.today + (Booking::BOOKING_WINDOW_DAYS - 1)).iso8601,
+       action: "submit->booking-calendar#validate"
+     }
+   else
+     {}
+   end %>
+<% hours = @total_duration / 60 %>
+<% minutes = @total_duration % 60 %>
+<% formatted_duration = [ ("#{hours} hour#{'s' if hours != 1}" if hours > 0), ("#{minutes} minute#{'s' if minutes != 1}" if minutes > 0 || hours == 0) ].compact.join(" ") %>
+
 <div class="min-h-screen bg-slate-50">
   <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
 
@@ -30,14 +46,16 @@
               <%= @salon.name %>
             </p>
             <p class="mt-1 text-sm text-slate-500">
-              Choose your service and preferred appointment time.
+              Choose a date, a time slot and your preferred staff member.
             </p>
           </div>
         </div>
 
         <div class="my-7 border-t border-slate-100"></div>
 
-        <%= form_with model: [@salon, @appointment], class: "space-y-6" do |form| %>
+        <%= form_with model: [@salon, @appointment],
+            class: "space-y-8",
+            data: calendar_data do |form| %>
 
           <% if @appointment.errors.any? %>
             <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
@@ -52,16 +70,16 @@
             </div>
           <% end %>
 
-          <!-- Service -->
-          <div>
+          <!-- 1. Services -->
+          <section>
             <h2 class="mb-3 text-sm font-semibold text-slate-800">
-              Selected Services
+              1. Selected services
             </h2>
 
             <% if @selected_services.any? %>
               <div class="space-y-3">
                 <% @selected_services.each do |service| %>
-                  <%= hidden_field_tag "service_ids[]", service.id %>
+                  <%= hidden_field_tag "service_ids[]", service.id, id: nil %>
 
                   <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <div>
@@ -79,21 +97,13 @@
               <div class="mt-4 rounded-xl bg-violet-50 p-4">
                 <div class="flex justify-between gap-4">
                   <span class="text-sm text-slate-600">Total duration</span>
-                  <span class="font-semibold text-slate-900">
-                    <%
-                      total_duration = @selected_services.sum { |service| service.duration.to_i }
-                      hours = total_duration / 60
-                      minutes = total_duration % 60
-                    %>
-
-                    <%= "#{hours} hour#{'s' if hours != 1}" if hours > 0 %><%= " " if hours > 0 && minutes > 0 %><%= "#{minutes} minute#{'s' if minutes != 1}" if minutes > 0 || hours == 0 %>
-                  </span>
+                  <span class="font-semibold text-slate-900"><%= formatted_duration %></span>
                 </div>
 
                 <div class="mt-2 flex justify-between gap-4">
                   <span class="text-sm text-slate-600">Total price</span>
                   <span class="text-lg font-bold text-violet-700">
-                    <%= number_to_currency(@selected_services.sum { |service| service.price.to_d }, unit: "₹", precision: 2) %>
+                    <%= number_to_currency(@total_price, unit: "₹", precision: 2) %>
                   </span>
                 </div>
               </div>
@@ -102,48 +112,92 @@
                 No services were selected. Please return to the salon page and select at least one service.
               </p>
             <% end %>
-          </div>
+          </section>
 
+          <% if @selected_services.any? %>
+            <!-- 2. Date -->
+            <section>
+              <h2 class="mb-3 text-sm font-semibold text-slate-800">
+                2. Choose a date
+              </h2>
 
-          <!-- Appointment Date and Time -->
-          <div>
-            <%= form.label :appointment_at, "Preferred date and time",
-                class: "mb-2 block text-sm font-semibold text-slate-800" %>
+              <div class="rounded-xl border border-slate-200 p-4">
+                <div class="mb-3 flex items-center justify-between">
+                  <button type="button"
+                          data-booking-calendar-target="prevButton"
+                          data-action="booking-calendar#previousMonth"
+                          class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          aria-label="Previous month">←</button>
 
-            <%= form.datetime_local_field :appointment_at,
-                required: true,
-                min: Time.current.strftime("%Y-%m-%dT%H:%M"),
-                class: "block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 shadow-sm outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-100" %>
+                  <p data-booking-calendar-target="monthLabel" class="font-semibold text-slate-900" aria-live="polite"></p>
 
-            <p class="mt-2 text-xs text-slate-500">
-              Choose a date and time that works for you.
-            </p>
-          </div>
+                  <button type="button"
+                          data-booking-calendar-target="nextButton"
+                          data-action="booking-calendar#nextMonth"
+                          class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          aria-label="Next month">→</button>
+                </div>
 
-          <!-- Notes -->
-          <div>
-            <%= form.label :notes, "Additional notes (optional)",
-                class: "mb-2 block text-sm font-semibold text-slate-800" %>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase text-slate-400">
+                  <% %w[Su Mo Tu We Th Fr Sa].each do |day| %>
+                    <div class="py-1"><%= day %></div>
+                  <% end %>
+                </div>
 
-            <%= form.text_area :notes,
-                rows: 4,
-                placeholder: "Any preferences or special requests for the salon?",
-                class: "block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" %>
+                <div data-booking-calendar-target="grid" class="mt-1 grid grid-cols-7 gap-1"></div>
 
-            <p class="mt-2 text-xs text-slate-500">
-              Share any information that may help the salon prepare for your visit.
-            </p>
-          </div>
+                <p data-booking-calendar-target="message" class="mt-3 hidden text-sm text-red-600" role="alert"></p>
 
-          <!-- Submit -->
-          <div class="border-t border-slate-100 pt-6">
-            <%= form.submit "Book Appointment",
-                class: "inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-violet-600 px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 sm:w-auto" %>
+                <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                  <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-emerald-300 bg-emerald-100"></span>Available</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-amber-300 bg-amber-100"></span>Partially booked</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-red-200 bg-red-50"></span>Fully booked</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-slate-200 bg-white"></span>Closed / unavailable</span>
+                </div>
+              </div>
+            </section>
 
-            <p class="mt-3 text-xs leading-5 text-slate-500">
-              Your appointment will follow the salon's existing booking and confirmation process.
-            </p>
-          </div>
+            <!-- 3. Time and staff -->
+            <section data-booking-calendar-target="slotsSection" class="hidden">
+              <h2 class="mb-1 text-sm font-semibold text-slate-800">3. Choose a time and staff</h2>
+              <p data-booking-calendar-target="slotsHeading" class="mb-1 text-xs font-medium text-violet-700"></p>
+              <p class="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-emerald-300 bg-emerald-100"></span>Available Slots</span>
+                <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-slate-200 bg-slate-100"></span>Already booked</span>
+              </p>
+              <div data-booking-calendar-target="slots" class="space-y-3"></div>
+            </section>
+
+            <!-- Hidden values submitted with the form -->
+            <%= hidden_field_tag "appointment[appointment_at]", nil, id: nil, data: { booking_calendar_target: "appointmentAt" } %>
+            <%= hidden_field_tag "staff_member_id", nil, id: nil, data: { booking_calendar_target: "staffMemberId" } %>
+
+            <!-- Notes -->
+            <section>
+              <%= form.label :notes, "Additional notes (optional)",
+                  class: "mb-2 block text-sm font-semibold text-slate-800" %>
+
+              <%= form.text_area :notes,
+                  rows: 3,
+                  placeholder: "Any preferences or special requests for the salon?",
+                  class: "block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-100" %>
+            </section>
+
+            <!-- Review and submit -->
+            <section class="border-t border-slate-100 pt-6">
+              <div data-booking-calendar-target="summary" class="mb-4 hidden rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-slate-700"></div>
+
+              <%= form.submit "Confirm Booking",
+                  disabled: true,
+                  data: { booking_calendar_target: "submit" },
+                  class: "inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-violet-600 px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto" %>
+
+              <p class="mt-3 text-xs leading-5 text-slate-500">
+                Your appointment will follow the salon's existing booking and confirmation process.
+                A confirmation email is sent after booking.
+              </p>
+            </section>
+          <% end %>
 
         <% end %>
       </div>
