@@ -1,0 +1,63 @@
+<template data-next>
+  <h2 class="tb-label">Next</h2>
+  <% board.next_up.each do |r| %>
+    <div class="tb-next">
+      <strong><%= r.customer_name %></strong>
+      <span><%= r.starts_at.strftime("%I:%M %p") %> with <%= r.staff_name %></span>
+    </div>
+  <% end %>
+  <% if board.next_up.empty? %>
+    <div class="tb-next"><span>No more bookings today</span></div>
+  <% end %>
+</template>
+
+<ul class="tb-staff" aria-label="Staff availability">
+  <% board.staff.each do |s| %>
+    <li class="is-<%= s.state %>" title="<%= s.salon_name %>">
+      <strong><%= s.name %></strong>
+      <%= { busy: "Busy", free: "Available", off: "Off duty", no_hours: "Hours not set" }[s.state] %>
+    </li>
+  <% end %>
+</ul>
+
+<div class="tb-cols"><span>Staff name</span><span>Time</span><span>Customer name</span><span></span></div>
+
+<div class="tb-cards">
+  <% board.rows.each do |r| %>
+    <article class="tb-card is-<%= r.state %>" data-today-board-target="card"
+             data-key="<%= r.appointment&.id || "demo" %>-<%= r.state %>">
+      <div>
+        <%= r.staff_name %>
+        <% if board.salons.many? && r.appointment %><small><%= r.appointment.salon.name %></small><% end %>
+      </div>
+      <div>
+        <%= r.starts_at.strftime("%I:%M %p") %>
+        <small>to <%= r.ends_at.strftime("%I:%M %p") %></small>
+      </div>
+      <div>
+        <%= r.customer_name %>
+        <small><%= r.service_names %></small>
+      </div>
+      <div class="tb-action">
+        <span class="tb-badge"><%= { active: "Active", upcoming: "Upcoming", pending: "Not confirmed",
+                                     missed: "Missed", completed: "Completed", no_show: "No show", demo: "Demo" }[r.state] %></span>
+        <% if r.state == :active %>
+          <% missing = TodayBoard.completion_blockers(r.appointment) %>
+          <% if missing.empty? %>
+            <%= button_to "Mark complete", salon_owner_today_board_complete_path,
+                  method: :patch, params: { salon_id: params[:salon_id], appointment_id: r.appointment.id } %>
+          <% else %>
+            <%= link_to "Add #{missing.to_sentence}", salon_owner_appointment_path(r.appointment), class: "tb-link" %>
+          <% end %>
+        <% end %>
+      </div>
+    </article>
+  <% end %>
+</div>
+
+<nav class="tb-pager" data-today-board-target="pager" hidden>
+  <button type="button" data-action="today-board#prev">Previous</button>
+  <span data-today-board-target="page"></span>
+  <button type="button" data-action="today-board#next">Next</button>
+</nav>
+  

@@ -1,6 +1,7 @@
 module Admin
   class SalonsController < BaseController
-    before_action :set_salon, only: [:approve, :reject]
+    before_action :set_salon, only: [ :approve, :reject, :destroy ]
+    before_action :block_deleted, only: [ :approve, :reject ]
 
     def index
       # Global salon counts for the summary cards
@@ -57,10 +58,22 @@ module Admin
       end
     end
 
+    def destroy
+      return head :forbidden unless current_user&.admin?
+
+      # "rejected" also hides it anywhere you show only approved salons
+      @salon.update_columns(deleted_at: Time.current, approval_status: "rejected", updated_at: Time.current)
+      redirect_to admin_salons_path, notice: "#{@salon.name} was deleted.", status: :see_other
+    end
+
     private
 
     def set_salon
       @salon = Salon.find(params[:id])
+    end
+
+    def block_deleted
+      redirect_to admin_salons_path, alert: "This salon is deleted." if @salon.deleted_at?
     end
   end
 end

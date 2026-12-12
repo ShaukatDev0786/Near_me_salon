@@ -1,14 +1,19 @@
-<div class="min-h-screen overflow-x-hidden bg-white font-sans text-slate-950">
+<div class="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-950">
 
-  <!-- Navigation is assumed to be rendered by your existing application layout. -->
+  <!-- Navigation is rendered by your existing application layout. -->
 
   <main>
     <!-- HERO SECTION -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-violet-50 via-white to-purple-100">
-      <div class="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-2 lg:gap-12 lg:px-12 lg:py-10">
+    <section class="relative min-h-[calc(100svh-64px)] overflow-hidden bg-gradient-to-br from-violet-50 via-white to-purple-100">
+
+      <!-- Soft gold glow decorations -->
+      <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold/25 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-copper/15 blur-3xl"></div>
+
+      <div class="relative mx-auto grid min-h-[calc(100svh-64px)] max-w-[1440px] grid-cols-1 items-center gap-6 px-5 py-5 sm:px-8 lg:grid-cols-2 lg:gap-10 lg:px-12 lg:py-5">
 
         <!-- Left: Salon video -->
-        <div class="relative h-[600px] overflow-hidden rounded-3xl bg-gray-100 shadow-2xl sm:h-[700px] lg:h-[750px]" style="height: -webkit-fill-available; min-height: 650px;">
+        <div class="relative h-[400px] overflow-hidden rounded-3xl bg-slate-100 shadow-2xl ring-4 ring-gold/30 sm:h-[500px] lg:h-[calc(100svh-104px)] lg:max-h-[860px]">
 
           <%= video_tag "/videos/haircut1.mp4",
             autoplay: true,
@@ -17,171 +22,163 @@
             playsinline: true,
             controls: true,
             preload: "metadata",
-            class: "block h-full w-full object-cover" %>
+            class: "absolute inset-0 block h-full w-full object-cover" %>
 
-          <div class="absolute bottom-5 left-5 rounded-2xl bg-white/95 px-4 py-3 shadow-lg">
-            <p class="text-sm font-bold text-gray-900">Book Top-Rated Salons</p>
-            <p class="text-xs text-gray-600">Discover your next favourite style</p>
+          <div class="absolute bottom-5 left-5 rounded-2xl border border-gold/40 bg-white/95 px-4 py-3 shadow-lg">
+            <p class="text-sm font-bold text-slate-900">Book Top-Rated Salons</p>
+            <p class="text-xs text-slate-600">Discover your next favourite style</p>
           </div>
 
         </div>
 
         <!-- Right: Hero heading and search form -->
         <div class="min-w-0">
-          <div class="inline-flex items-center rounded-full border border-violet-300 bg-white/80 px-4 py-2 text-xs font-bold tracking-wide text-violet-800">
-            <span class="mr-2 h-2 w-2 rounded-full bg-violet-600"></span>
+
+          <div class="inline-flex items-center rounded-full border border-gold bg-cream/70 px-4 py-2 text-xs font-bold tracking-wide text-violet-800">
+            <span class="mr-2 h-2 w-2 rounded-full bg-gold"></span>
             YOUR STYLE, YOUR NEIGHBORHOOD
           </div>
 
-          <h1 class="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+          <h1 class="mt-3 max-w-2xl text-3xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-4xl lg:text-5xl xl:text-6xl">
             Great style starts with the
-            <span class="text-violet-600">right salon.</span>
+            <span class="bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">right salon.</span>
           </h1>
 
-          <p class="mt-4 max-w-xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+          <p class="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
             Discover nearby salons, compare services and prices, and book your next appointment in just a few simple steps.
           </p>
 
           <!-- Search card -->
-          <div id="find-salon" class="mt-6 rounded-3xl border border-violet-200 bg-white/95 p-5 shadow-xl sm:p-7">
-            <h2 class="text-xl font-extrabold text-slate-950">
-              <span class="mr-2 text-violet-600">⌖</span>
+          <div id="find-salon" class="mt-4 scroll-mt-24 rounded-3xl border border-violet-200 bg-white/95 p-4 shadow-xl shadow-violet-900/10 sm:p-5">
+
+            <h2 class="flex items-center text-lg font-extrabold text-slate-950">
+              <span class="mr-3 flex h-9 w-9 items-center justify-center rounded-xl bg-gold text-lg text-espresso">*</span>
               Find your perfect salon
             </h2>
 
-            <p class="mt-2 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-500">
               Enter your location to discover salons near you.
             </p>
 
-            <%= form_with url: search_salons_path, method: :get, class: "mt-5 space-y-4" do |form| %>
+            <%= form_with url: search_salons_path, method: :get, class: "mt-4 space-y-3" do |form| %>
+
               <div>
                 <%= form.label :city, "City",
-                    class: "mb-1.5 block text-sm font-bold text-slate-800" %>
+                    class: "mb-1 block text-sm font-bold text-slate-800" %>
 
                 <%= form.text_field :city,
                     placeholder: "e.g. Lucknow",
                     value: params[:city],
-                    class: "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100" %>
+                    class: "w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-gold focus:ring-4 focus:ring-gold/20" %>
               </div>
 
               <div>
                 <%= form.label :pincode, "PIN Code",
-                    class: "mb-1.5 block text-sm font-bold text-slate-800" %>
+                    class: "mb-1 block text-sm font-bold text-slate-800" %>
 
                 <%= form.text_field :pincode,
                     placeholder: "Enter 6-digit PIN code",
                     value: params[:pincode],
                     maxlength: 6,
                     inputmode: "numeric",
-                    class: "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100" %>
+                    class: "w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-gold focus:ring-4 focus:ring-gold/20" %>
               </div>
 
-              <%= form.submit "⌕  Search Salons",
-                  class: "w-full cursor-pointer rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:-translate-y-0.5 hover:from-violet-700 hover:to-purple-600" %>
+              <%= form.submit "⌕ Search Salons",
+                  class: "w-full cursor-pointer rounded-xl border-2 border-violet-600 bg-gradient-to-r from-gold to-gold-light px-5 py-3 text-sm font-extrabold text-espresso shadow-lg shadow-gold/40 transition hover:-translate-y-0.5 hover:from-gold-dark hover:to-gold" %>
+
             <% end %>
 
-            <p class="mt-3 text-xs text-slate-500">
+            <p class="mt-2 text-xs text-slate-500">
               <span class="mr-1 text-violet-500">ⓘ</span>
               Search by city or PIN code to find nearby salons.
             </p>
+
           </div>
 
-          <div class="mt-4 flex flex-wrap gap-5 text-sm font-semibold">
+          <div class="mt-3 flex flex-wrap gap-5 text-sm font-semibold">
             <%= link_to "Explore Services →", root_path(anchor: "services"),
                 class: "text-violet-700 transition hover:text-violet-900" %>
 
             <%= link_to "How It Works →", root_path(anchor: "how-it-works"),
                 class: "text-slate-700 transition hover:text-violet-700" %>
           </div>
+
         </div>
       </div>
     </section>
 
-   <!-- Statistics Section -->
-    <section class="mx-auto my-10 w-full rounded-3xl border border-gray-300 bg-white px-6 py-8 shadow-lg sm:px-10 lg:px-12">
-      <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-
-        <!-- Happy Customers -->
-        <div class="flex items-center justify-center gap-4">
-          <span class="text-4xl text-purple-600">♙</span>
-          <div>
-            <p class="text-2xl font-bold text-gray-900">10,000+</p>
-            <p class="text-sm text-gray-500">Happy Customers</p>
-          </div>
+    <!-- Statistics Section -->
+    <div class="px-5 sm:px-8">
+      <section class="mx-auto my-10 w-full max-w-[1240px] rounded-3xl border border-violet-200 bg-white px-6 py-8 shadow-lg shadow-violet-900/5 sm:px-10 lg:px-12">
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          <% [
+            [ "♙", "10,000+", "Happy Customers" ],
+            [ "▤", "500+", "Partner Salons" ],
+            [ "✂", "50+", "Services Available" ],
+            [ "☆", "4.8", "Average Rating" ]
+          ].each do |icon, value, label| %>
+            <div class="flex items-center justify-center gap-4">
+              <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-3xl text-violet-700">
+                <%= icon %>
+              </span>
+              <div>
+                <p class="text-2xl font-extrabold text-slate-900"><%= value %></p>
+                <p class="text-sm text-slate-500"><%= label %></p>
+              </div>
+            </div>
+          <% end %>
         </div>
+      </section>
+    </div>
 
-        <!-- Partner Salons -->
-        <div class="flex items-center justify-center gap-4">
-          <span class="text-4xl text-purple-600">▤</span>
-          <div>
-            <p class="text-2xl font-bold text-gray-900">500+</p>
-            <p class="text-sm text-gray-500">Partner Salons</p>
-          </div>
-        </div>
-
-        <!-- Services Available -->
-        <div class="flex items-center justify-center gap-4">
-          <span class="text-4xl">✂️</span>
-          <div>
-            <p class="text-2xl font-bold text-gray-900">50+</p>
-            <p class="text-sm text-gray-500">Services Available</p>
-          </div>
-        </div>
-
-        <!-- Average Rating -->
-        <div class="flex items-center justify-center gap-4">
-          <span class="text-4xl text-purple-600">☆</span>
-          <div>
-            <p class="text-2xl font-bold text-gray-900">4.8</p>
-            <p class="text-sm text-gray-500">Average Rating</p>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- POPULAR SERVICES -->
-    <section class="popular-services-section mx-auto w-full px-5 py-12 sm:px-8 lg:px-10">
+    <!-- POPULAR SERVICES (target of the "Services" menu link) -->
+    <section id="services" class="popular-services-section mx-auto w-full scroll-mt-24 px-5 py-12 sm:px-8 lg:px-10">
       <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p class="mb-2 text-sm font-bold uppercase tracking-wider text-violet-600">
             Find Your Look
           </p>
 
-          <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+          <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Our Popular <span class="text-violet-600">Services</span>
           </h2>
 
-          <p class="mt-3 max-w-2xl text-base text-gray-600 sm:text-lg">
+          <p class="mt-3 max-w-2xl text-base text-slate-600 sm:text-lg">
             From a fresh haircut to a complete style refresh, find the service that suits you.
           </p>
         </div>
 
-        <%= link_to "View All Services →", search_salons_path,
-            class: "inline-flex shrink-0 items-center justify-center rounded-full border border-violet-500 px-6 py-3 text-sm font-bold text-violet-700 transition duration-300 hover:bg-violet-600 hover:text-white" %>
+        <%= link_to "View All Services →", search_salons_path(anchor: "available-salons"),
+            class: "inline-flex shrink-0 items-center justify-center rounded-full border border-violet-600 px-6 py-3 text-sm font-bold text-violet-700 transition duration-300 hover:bg-gold hover:border-gold hover:text-espresso" %>
       </div>
 
+      <%# `keyword` is what the salon search matches against the salons' service names. %>
       <% popular_services = [
         {
           name: "Haircut & Styling",
+          keyword: "haircut",
           description: "Get a fresh, modern haircut styled just the way you like.",
           price: "₹200",
           image: "/images/services/haircut_styling.jpg"
         },
         {
           name: "Beard Styling",
+          keyword: "beard",
           description: "Professional beard trimming, shaping, and a clean finish.",
           price: "₹100",
           image: "/images/services/beard-grooming.jpg"
         },
         {
           name: "Ayurvedic Hair Spa",
+          keyword: "spa",
           description: "Relax with a nourishing scalp massage and hair treatment.",
           price: "₹500",
           image: "/images/services/beard-trim.jpg"
         },
         {
           name: "Hair Coloring",
+          keyword: "color",
           description: "Refresh your look with a new shade and professional finish.",
           price: "₹800",
           image: "/images/services/hero-barber.png"
@@ -190,35 +187,39 @@
 
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <% popular_services.each do |service| %>
-          <article class="popular-service-card group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl">
+          <% service_path = search_salons_path(service: service[:keyword], anchor: "available-salons") %>
 
-            <div class="popular-service-image-wrapper">
+          <article class="popular-service-card group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/20">
+
+            <%= link_to service_path, class: "popular-service-image-wrapper block", "aria-label": "Find salons offering #{service[:name]}" do %>
               <%= image_tag service[:image],
                   alt: service[:name],
                   loading: "lazy",
                   class: "popular-service-image" %>
-            </div>
+            <% end %>
+
+            <div class="h-1 bg-gradient-to-r from-gold via-copper to-taupe"></div>
 
             <div class="flex flex-1 flex-col p-5">
-              <h3 class="text-lg font-bold text-gray-900 transition group-hover:text-violet-700">
-                <%= service[:name] %>
+              <h3 class="text-lg font-bold text-slate-900 transition group-hover:text-violet-700">
+                <%= link_to service[:name], service_path %>
               </h3>
 
-              <p class="mt-2 flex-1 text-sm leading-6 text-gray-600">
+              <p class="mt-2 flex-1 text-sm leading-6 text-slate-600">
                 <%= service[:description] %>
               </p>
 
-              <div class="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
+              <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                 <div>
-                  <p class="text-xs text-gray-500">Starting from</p>
+                  <p class="text-xs text-slate-500">Starting from</p>
                   <p class="mt-1 text-xl font-extrabold text-violet-600">
                     <%= service[:price] %>
                   </p>
                 </div>
               </div>
 
-              <%= link_to "Find a Salon →", search_salons_path,
-                  class: "mt-4 flex w-full items-center justify-center rounded-xl border border-violet-500 px-4 py-3 text-sm font-bold text-violet-700 transition duration-300 hover:bg-violet-600 hover:text-white" %>
+              <%= link_to "Find a Salon →", service_path,
+                  class: "service-cta mt-4 flex w-full items-center justify-center rounded-xl border border-violet-600 px-4 py-3 text-sm font-bold text-violet-700 transition duration-300 hover:bg-gold hover:text-amber-300" %>
             </div>
           </article>
         <% end %>
@@ -303,7 +304,7 @@
     </section>
 
     <!-- HOW IT WORKS -->
-    <section id="how-it-works" class="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 lg:py-14">
+    <section id="how-it-works" class="mx-auto max-w-[1240px] scroll-mt-24 px-5 py-12 sm:px-8 lg:py-14">
       <div class="text-center">
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-violet-600">— How It Works —</p>
         <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
@@ -320,13 +321,13 @@
           ["02", "▦", "Choose Your Service", "Compare prices and choose a suitable appointment time."],
           ["03", "✓", "Get Confirmed", "Follow your booking status and get ready for your appointment."]
         ].each do |number, icon, title, description| %>
-          <div class="flex items-start gap-4 rounded-2xl border border-violet-100 bg-white p-5 shadow-sm transition hover:border-violet-300 hover:shadow-md">
-            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-2xl font-bold text-violet-600">
+          <div class="group flex items-start gap-4 rounded-2xl border border-violet-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-gold hover:shadow-lg hover:shadow-gold/20">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-2xl font-bold text-violet-700 transition group-hover:bg-gold group-hover:text-espresso">
               <%= icon %>
             </span>
 
             <div class="min-w-0">
-              <span class="inline-flex rounded-full border border-violet-300 px-2.5 py-0.5 text-xs font-bold text-violet-700">
+              <span class="inline-flex rounded-full border border-gold px-2.5 py-0.5 text-xs font-bold text-violet-700">
                 <%= number %>
               </span>
               <h3 class="mt-2 font-extrabold text-slate-950"><%= title %></h3>
@@ -338,7 +339,7 @@
 
       <div class="mt-8 text-center">
         <%= link_to "Find a Salon →", search_salons_path,
-            class: "inline-flex items-center justify-center rounded-xl bg-violet-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-700" %>
+            class: "service-cta mt-4 inline-flex items-center justify-center rounded-xl border border-violet-600 px-7 py-3.5 text-sm font-extrabold text-violet-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-amber-600 hover:text-white hover:shadow-md hover:border-amber-600" %>
       </div>
     </section>
   </main>

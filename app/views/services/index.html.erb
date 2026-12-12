@@ -1,77 +1,104 @@
-<div class="services-page">
-  <div class="services-container">
-    <div class="services-list-header">
-      <div>
-        <h1 class="services-heading">Services</h1>
-        <p class="services-subheading">
-          <%= @salon.name %>
-        </p>
-      </div>
-
-      <%= link_to "Add Service",
-        new_salon_service_path(@salon),
-        class: "services-button" %>
+<div class="min-h-screen grid grid-rows-[auto_1fr_auto] bg-stone-50">
+  <main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    
+    <!-- Breadcrumb -->
+    <div class="mb-6">
+      <%= link_to salons_path, class: "inline-flex items-center text-sm font-medium text-stone-500 hover:text-amber-600 transition-colors" do %>
+        <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Back to My Salons
+      <% end %>
     </div>
 
-    <% if @services.any? %>
-      <% @services.each do |service| %>
-        <article class="services-card">
-          <div class="services-list-header">
-            <div>
-              <h2 class="services-card-title"><%= service.name %></h2>
-
-              <% if service.description.present? %>
-                <p class="services-card-description">
-                  <%= service.description %>
-                </p>
-              <% end %>
-            </div>
-
-            <div class="services-card-actions">
-              <%= link_to "Edit",
-                edit_salon_service_path(@salon, service),
-                class: "services-link" %>
-
-              <%= link_to "Delete",
-                salon_service_path(@salon, service),
-                data: {
-                  turbo_method: :delete,
-                  turbo_confirm: "Are you sure you want to delete this service?"
-                },
-                class: "services-danger-link" %>
-            </div>
-          </div>
-
-          <div class="services-card-details">
-            <span><strong>Price:</strong> <%= number_to_currency(service.price, unit: "₹") %></span>
-            <span><strong>Duration:</strong> <%= service.duration %> minutes</span>
-
-            <span>
-              <strong>Availability:</strong>
-              <% if service.active? %>
-                <span class="services-status services-status-active">Active</span>
-              <% else %>
-                <span class="services-status services-status-inactive">Inactive</span>
-              <% end %>
-            </span>
-          </div>
-        </article>
+    <!-- Header Section -->
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold text-stone-900 tracking-tight">Services</h1>
+        <p class="mt-1 text-lg text-stone-600 font-medium"><%= @salon.name %></p>
+      </div>
+      
+      <%= link_to new_salon_service_path(@salon), class: "inline-flex items-center justify-center rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-stone-900 shadow-md hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 transition-all duration-200" do %>
+        <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        Add Service
       <% end %>
-    <% else %>
-      <div class="services-form-card">
-        <h2 class="services-card-title">No services added yet</h2>
-        <p class="services-card-description">
-          Add your first service so customers can see what your salon offers.
-        </p>
+    </div>
 
-        <%= link_to "Add Your First Service",
-          new_salon_service_path(@salon),
-          class: "services-button" %>
+    <!-- Services Grid -->
+    <% if @services.any? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% @services.each do |service| %>
+          <article class="flex flex-col rounded-2xl border border-stone-200 bg-white p-6 shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-1">
+            
+            <!-- Card Header -->
+            <div class="flex justify-between items-start mb-2">
+              <h2 class="text-xl font-bold text-stone-900"><%= service.name %></h2>
+              
+              <!-- Status Badge -->
+              <% if service.active? %>
+                <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">Active</span>
+              <% else %>
+                <span class="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-600 ring-1 ring-inset ring-stone-500/10">Inactive</span>
+              <% end %>
+            </div>
+
+            <!-- Description -->
+            <p class="text-sm text-stone-500 mb-6 flex-grow">
+              <%= service.description.presence || "No description provided." %>
+            </p>
+
+            <!-- Details -->
+            <div class="space-y-2 mb-6 border-t border-stone-100 pt-4">
+              <div class="flex justify-between text-sm">
+                <span class="text-stone-500">Price</span>
+                <span class="font-semibold text-stone-900"><%= number_to_currency(service.price, unit: "₹") %></span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-stone-500">Duration</span>
+                <span class="font-semibold text-stone-900"><%= service.duration %> mins</span>
+              </div>
+            </div>
+
+            <!-- Actions (Icons) -->
+            <div class="flex items-center justify-end gap-2 pt-4 border-t border-stone-100 mt-auto">
+              
+              <!-- Edit Button -->
+              <%= link_to edit_salon_service_path(@salon, service), 
+                  class: "inline-flex items-center justify-center rounded-lg p-2 text-stone-400 hover:bg-blue-50 hover:text-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1",
+                  title: "Edit Service" do %>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+              <% end %>
+
+              <!-- Delete Button -->
+              <%= link_to salon_service_path(@salon, service),
+                  data: {
+                    turbo_method: :delete,
+                    turbo_confirm: "Are you sure you want to delete this service?"
+                  },
+                  class: "inline-flex items-center justify-center rounded-lg p-2 text-stone-400 hover:bg-red-50 hover:text-red-600 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1",
+                  title: "Delete Service" do %>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              <% end %>
+
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <!-- Empty State -->
+      <div class="rounded-2xl border-2 border-dashed border-stone-300 bg-white p-12 text-center shadow-sm max-w-2xl mx-auto mt-12">
+        <svg class="mx-auto h-16 w-16 text-stone-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+        </svg>
+        <h2 class="text-xl font-bold text-stone-900">No services added yet</h2>
+        <p class="mt-2 text-sm text-stone-500 mb-6 max-w-sm mx-auto">
+          Add your first service so customers can see what your salon offers and book appointments.
+        </p>
+        <%= link_to "Add Your First Service", new_salon_service_path(@salon), class: "inline-flex justify-center items-center rounded-lg bg-amber-500 px-6 py-3 text-sm font-bold text-stone-900 shadow-md hover:bg-amber-600 transition-all" %>
       </div>
     <% end %>
 
-    <%= link_to "Back to My Salons",
-      salons_path,
-      class: "services-link services-back-link" %>
-  </div>
+  </main>
 </div>

@@ -5,8 +5,8 @@
 .services-page {
   min-height: calc(100vh - 74px);
   padding: 36px 20px 56px;
-  background: #f8fafc;
-  color: #172033;
+  background: var(--color-gray-50); /* Maps to #fbf8f1 */
+  color: var(--color-gray-900);      /* Maps to #2b2118 */
   font-family: inherit;
   font-size: 16px;
 }
@@ -24,7 +24,7 @@
 
 .services-heading {
   margin: 0 0 8px;
-  color: #172033;
+  color: var(--color-gray-900);
   font-size: 28px;
   font-weight: 700;
   line-height: 1.35;
@@ -32,7 +32,7 @@
 
 .services-subheading {
   margin: 0 0 24px;
-  color: #64748b;
+  color: var(--color-gray-500); /* Maps to #766a54 */
   font-size: 16px;
 }
 
@@ -40,28 +40,28 @@
   margin-bottom: 18px;
   padding: 24px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-gray-200); /* Maps to #e8dfcc */
   border-radius: 14px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 3px 10px rgba(43, 33, 24, 0.04);
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .services-card:hover {
-  border-color: #c4b5fd;
-  box-shadow: 0 7px 20px rgba(91, 63, 230, 0.08);
+  border-color: var(--color-violet-300); /* Maps to #ebd468 (gold light) */
+  box-shadow: 0 7px 20px rgba(138, 100, 22, 0.08);
   transform: translateY(-1px);
 }
 
 .services-card-title {
   margin: 0 0 8px;
-  color: #172033;
+  color: var(--color-gray-900);
   font-size: 20px;
   font-weight: 700;
 }
 
 .services-card-description {
   margin: 0 0 14px;
-  color: #64748b;
+  color: var(--color-gray-500);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -71,7 +71,7 @@
   flex-wrap: wrap;
   gap: 10px 24px;
   margin-top: 14px;
-  color: #334155;
+  color: var(--color-gray-700); /* Maps to #4a4234 */
   font-size: 15px;
 }
 
@@ -92,9 +92,9 @@
 .services-form-card {
   padding: 30px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-gray-200);
   border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 8px 24px rgba(43, 33, 24, 0.05);
 }
 
 .services-field {
@@ -104,7 +104,7 @@
 .services-label {
   display: block;
   margin-bottom: 8px;
-  color: #334155;
+  color: var(--color-gray-700);
   font-size: 15px;
   font-weight: 600;
 }
@@ -114,9 +114,9 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 13px;
-  color: #172033;
+  color: var(--color-gray-900);
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-gray-300); /* Maps to #d6c9af */
   border-radius: 8px;
   font-family: inherit;
   font-size: 16px;
@@ -125,8 +125,8 @@
 
 .services-input:focus {
   outline: none;
-  border-color: #6545ed;
-  box-shadow: 0 0 0 3px rgba(101, 69, 237, 0.14);
+  border-color: var(--color-violet-600); /* Maps to #8a6416 */
+  box-shadow: 0 0 0 3px rgba(138, 100, 22, 0.14);
 }
 
 textarea.services-input {
@@ -139,14 +139,14 @@ textarea.services-input {
   align-items: center;
   gap: 10px;
   margin: 4px 0 24px;
-  color: #334155;
+  color: var(--color-gray-700);
   font-size: 15px;
 }
 
 .services-checkbox {
   width: 17px;
   height: 17px;
-  accent-color: #6545ed;
+  accent-color: var(--color-violet-600); /* Maps to #8a6416 */
 }
 
 .services-actions {
@@ -164,8 +164,8 @@ textarea.services-input {
   min-height: 44px;
   padding: 10px 20px;
   color: #ffffff;
-  background: #6545ed;
-  border: 1px solid #6545ed;
+  background: var(--color-violet-600); /* Maps to #8a6416 */
+  border: 1px solid var(--color-violet-600);
   border-radius: 8px;
   font-family: inherit;
   font-size: 15px;
@@ -176,8 +176,8 @@ textarea.services-input {
 }
 
 .services-button:hover {
-  background: #5032d4;
-  border-color: #5032d4;
+  background: var(--color-violet-700); /* Maps to #6e4f12 */
+  border-color: var(--color-violet-700);
 }
 
 .services-button:active {
@@ -187,23 +187,23 @@ textarea.services-input {
 .services-button:focus-visible,
 .services-link:focus-visible,
 .services-danger-link:focus-visible {
-  outline: 3px solid #a78bfa;
+  outline: 3px solid var(--color-violet-400); /* Maps to #d4af37 */
   outline-offset: 3px;
 }
 
 .services-button:focus {
-  box-shadow: 0 0 0 4px rgba(101, 69, 237, 0.18);
+  box-shadow: 0 0 0 4px rgba(138, 100, 22, 0.18);
 }
 
 .services-link {
-  color: #6043df;
+  color: var(--color-violet-600);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .services-link:hover {
-  color: #4526c4;
+  color: var(--color-violet-700);
   text-decoration: underline;
 }
 

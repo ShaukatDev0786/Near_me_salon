@@ -26,6 +26,7 @@ class Appointment < ApplicationRecord
 
   validate :appointment_must_be_in_future, on: :create
   validate :service_must_belong_to_salon
+  validate :salon_must_be_open, on: :create
 
   # Total minutes of all booked services (falls back to the single service).
   def total_duration_minutes
@@ -62,5 +63,9 @@ class Appointment < ApplicationRecord
     return if service.salon_id == salon_id
 
     errors.add(:service, "must belong to the selected salon")
+  end
+
+  def salon_must_be_open
+    errors.add(:salon, "is no longer available") if salon&.deleted_at?
   end
 end

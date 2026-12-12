@@ -1,194 +1,501 @@
-<div class="min-h-screen bg-slate-50">
-  <!-- Page Header -->
-  <section class="border-b border-slate-200 bg-white">
-    <div class="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
-      <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p class="text-sm font-semibold uppercase tracking-widest text-violet-600">
-            Salon management
-          </p>
 
-          <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            My Salons
-          </h1>
+<div class="min-h-screen bg-[#F7F8FA]">
 
-          <p class="mt-2 text-sm leading-6 text-slate-500">
-            Manage your salon profiles, locations, and details in one place.
-          </p>
-        </div>
+  <%# Dashboard content - Navbar and Footer remain shared %>
+  <main class="mx-auto max-w-7xl px-5 py-8 sm:px-8">
 
-        <%= link_to new_salon_path,
-            class: "inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition duration-200 hover:-translate-y-0.5 hover:bg-violet-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 active:translate-y-0 active:scale-[0.98]" do %>
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/>
-          </svg>
-          Add Salon
-        <% end %>
-      </div>
-    </div>
-  </section>
-
-  <!-- Salon List -->
-  <section class="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
-    <div class="mb-6 flex items-center justify-between gap-4">
+    <%# Dashboard Header %>
+    <section class="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
       <div>
-        <h2 class="text-xl font-bold text-slate-900">Your Salon Profiles</h2>
-        <p class="mt-1 text-sm text-slate-500">
-          View and update the salons you manage.
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#98701C]">
+          Salon Management
+        </p>
+
+        <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+          My Salons
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+          Manage your salon locations, services and teams.
         </p>
       </div>
 
-      <span class="inline-flex shrink-0 items-center rounded-full bg-violet-50 px-3 py-1.5 text-sm font-semibold text-violet-700">
-        <%= pluralize(@salons.size, "salon") %>
-      </span>
-    </div>
+      <%= link_to new_salon_path,
+          class: "inline-flex items-center justify-center rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 transition-all duration-200" do %>
 
-    <!-- My Salon Locations -->
-    <% if @salons.any? %>
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <% @salons.each do |salon| %>
-          <% active_staff_count = salon.staff_members.count(&:active?) %>
-          <% total_staff_count = salon.staff_members.size %>
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 5v14m-7-7h14"/>
+        </svg>
 
-            <div class="h-1.5 bg-gradient-to-r from-violet-500 to-fuchsia-500"></div>
+        <span class="text-white">Add New Salon</span>
+      <% end %>
+    </section>
 
-            <div class="p-5">
-              <div class="mb-3 flex items-start justify-between gap-3">
-                <h3 class="text-lg font-bold text-slate-900">
-                  <%= salon.name %>
-                </h3>
+    <%# Dashboard Statistics %>
+    <% approved_count = @salons.count { |s| s.approval_status == "approved" && !s.deleted_at? } %>
+    <% pending_count = @salons.count { |s| s.approval_status == "pending" && !s.deleted_at? } %>
+    <% active_salons = @salons.reject(&:deleted_at?) %>
+    <% total_active_staff = active_salons.sum { |s| s.staff_members.count(&:active?) } %>
+    <% total_appointments = @salons.sum { |s| s.appointments.size } %>
 
-                <% if salon.approval_status == "approved" %>
-                  <span class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+    <section class="mb-9">
+
+      <%# Compact Dashboard Statistics - Four Columns in One Row %>
+      <div class="grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-4 sm:divide-y-0">
+
+        <%# Total Salons %>
+        <div class="flex items-center gap-3 px-3 py-4 sm:px-4">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-[#98701C]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01M13 9v.01M13 12v.01M13 15v.01M17 14v.01M17 17v.01"/>
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500">Total Salons</p>
+            <p class="mt-1 text-xl font-bold leading-5 text-slate-900 tabular-nums">
+              <%= @salons.size %>
+            </p>
+          </div>
+        </div>
+
+        <%# Approved Salons %>
+        <div class="flex items-center gap-3 px-3 py-4 sm:px-4">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="m5 12 4 4L19 6"/>
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500">Approved</p>
+            <p class="mt-1 text-xl font-bold leading-5 text-slate-900 tabular-nums">
+              <%= approved_count %>
+            </p>
+          </div>
+        </div>
+
+        <%# Active Staff %>
+        <div class="flex items-center gap-3 px-3 py-4 sm:px-4">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm6 13v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500">Active Staff</p>
+            <p class="mt-1 text-xl font-bold leading-5 text-slate-900 tabular-nums">
+              <%= total_active_staff %>
+            </p>
+          </div>
+        </div>
+
+        <%# Appointments %>
+        <div class="flex items-center gap-3 px-3 py-4 sm:px-4">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.8"/>
+              <path stroke-linecap="round" stroke-width="1.8" d="M16 3v4M8 3v4M3 10h18"/>
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500">Appointments</p>
+            <p class="mt-1 text-xl font-bold leading-5 text-slate-900 tabular-nums">
+              <%= total_appointments %>
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <%# Pending Approval Notice %>
+      <% if pending_count.positive? %>
+        <div class="mt-4 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-bold text-amber-700">
+            !
+          </span>
+
+          <p class="text-sm text-amber-800">
+            <strong><%= pending_count %> salon(s)</strong> waiting for admin approval.
+          </p>
+        </div>
+      <% end %>
+
+    </section>
+
+    <%# Salon List Section %>
+    <section>
+
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">
+            Your Salon Locations
+          </h2>
+
+          <p class="mt-1 text-sm text-slate-500">
+            View and manage all your registered salons.
+          </p>
+        </div>
+
+        <span class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">
+          <%= pluralize(@salons.size, "Salon") %>
+        </span>
+      </div>
+
+      <% if @salons.any? %>
+
+        <div class="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+
+          <% @salons.each do |salon| %>
+
+            <% active_staff_count = salon.staff_members.count(&:active?) %>
+            <% total_staff_count = salon.staff_members.size %>
+            <% appointment_count = salon.appointments.size %>
+            <% service_count = salon.services.size %>
+            <% staff_percentage = [(active_staff_count.to_f / 3 * 100), 100].min %>
+
+            <%# Salon Card %>
+            <article class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-amber-200 hover:shadow-lg">
+
+              <%# Salon Header %>
+              <div class="flex items-start justify-between gap-3">
+
+                <div class="min-w-0 flex-1">
+                  <h3 class="break-words text-lg font-bold leading-6 text-slate-900 transition-colors group-hover:text-[#98701C]">
+                    <%= salon.name %>
+                  </h3>
+
+                  <p class="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+                    <svg class="h-4 w-4 shrink-0 text-[#98701C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                      <circle cx="12" cy="10" r="2.5" stroke-width="1.8"/>
+                    </svg>
+
+                    <%= salon.city %> · <%= salon.pincode %>
+                  </p>
+                </div>
+
+                <%# Salon Status Badge %>
+                <% if salon.deleted_at? %>
+                  <span class="shrink-0 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700">
+                    Deleted
+                  </span>
+                <% elsif salon.approval_status == "approved" %>
+                  <span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
                     Approved
                   </span>
                 <% elsif salon.approval_status == "rejected" %>
-                  <span class="shrink-0 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                  <span class="shrink-0 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700">
                     Rejected
                   </span>
                 <% else %>
-                  <span class="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
-                    Pending Approval
+                  <span class="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+                    Pending
                   </span>
                 <% end %>
+
               </div>
 
-              <div class="mb-3 flex items-center gap-2 text-sm text-slate-500">
-                <span class="text-violet-600">📍</span>
-                <span><%= salon.city %> — <%= salon.pincode %></span>
-              </div>
+              <%# Deleted Salon Notice %>
+              <% if salon.deleted_at? %>
+                <div class="mt-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2">
+                  <p class="text-xs leading-5 text-red-700">
+                    This salon was deleted by the admin and is no longer in use.
+                    You can permanently delete it.
+                  </p>
+                </div>
+              <% end %>
 
-              <p class="mb-4 min-h-12 text-sm leading-6 text-slate-500"
-                style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              <%# Description %>
+              <p class="mt-3 min-h-[36px] text-sm leading-5 text-slate-500 line-clamp-2">
                 <%= salon.description.presence || "No salon description added yet." %>
               </p>
 
-              <div class="mb-4 rounded-xl bg-slate-50 p-3">
-                <div class="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  <span>⌂</span>
-                  Address
-                </div>
-                <p class="text-sm text-slate-700">
+              <%# Salon Address %>
+              <div class="mt-3">
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Salon Address
+                </p>
+
+                <p class="text-xs leading-5 text-slate-600 line-clamp-2">
                   <%= salon.address %>
                 </p>
               </div>
 
-              <div class="mb-3 rounded-xl bg-violet-50 p-3">
+              <%# Compact Statistics - Four Sections in One Horizontal Card %>
+              <div class="mt-4 grid grid-cols-4 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-slate-50 py-2.5">
+
+                <%# Services %>
                 <%= link_to salon_services_path(salon),
-                    class: "mb-3 block rounded-xl bg-violet-50 p-3 transition hover:bg-violet-100" do %>
-                  <p class="text-sm text-slate-600">Total Services</p>
-                  <p class="mt-1 text-2xl font-bold text-slate-900">
-                    <%= salon.services.size %>
+                    class: "group/stat flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-center rounded-l-xl transition-colors hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400" do %>
+
+                  <svg class="h-4 w-4 text-amber-600 transition-transform duration-200 group-hover/stat:scale-110"
+                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                          d="M4 7h16M4 12h16M4 17h16"/>
+                  </svg>
+
+                  <p class="text-base font-bold leading-5 text-slate-900 group-hover/stat:text-amber-700">
+                    <%= service_count %>
                   </p>
-                  <p class="mt-1 text-xs font-medium text-violet-700">
-                    Click to view services →
+
+                  <p class="text-[10px] font-medium text-slate-500 group-hover/stat:text-amber-700">
+                    Services
                   </p>
+
                 <% end %>
-              </div>
 
-              <!-- Appointment Count -->
-              <% appointment_count = salon.appointments.size %>
+                <%# Bookings %>
                 <%= link_to salon_owner_appointments_path(salon_id: salon.id),
-                    class: "mb-5 block rounded-xl bg-blue-50 p-3 transition hover:bg-blue-100" do %>
+                    class: "group/stat flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-center transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400" do %>
 
-                  <div class="flex items-center justify-between">
-                    <p class="text-sm text-slate-600">Total Appointments</p>
+                  <svg class="h-4 w-4 text-blue-600 transition-transform duration-200 group-hover/stat:scale-110"
+                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.8"/>
+                    <path stroke-linecap="round" stroke-width="1.8" d="M16 3v4M8 3v4M3 10h18"/>
+                  </svg>
 
-                    <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
-                      View Records
-                    </span>
-                  </div>
-
-                  <p class="mt-1 text-2xl font-bold text-slate-900">
+                  <p class="text-base font-bold leading-5 text-slate-900 group-hover/stat:text-blue-700">
                     <%= appointment_count %>
                   </p>
 
-                  <p class="mt-1 text-xs font-medium text-blue-700">
-                    Click to view this salon's appointments →
+                  <p class="text-[10px] font-medium text-slate-500 group-hover/stat:text-blue-700">
+                    Bookings
                   </p>
+
                 <% end %>
 
-              <!-- Staff Count -->
-              <div class="mb-5 rounded-xl bg-emerald-50 p-3">
+                <%# Staff %>
                 <%= link_to salon_owner_salon_staff_members_path(salon),
-                  class: "mb-5 block rounded-xl bg-emerald-50 p-3 transition hover:bg-emerald-100" do %>
-                  <div class="flex items-center justify-between">
-                    <p class="text-sm text-slate-600">Active Staff Members</p>
+                    class: "group/stat flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-center transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400" do %>
 
-                    <span class="rounded-full px-3 py-1 text-xs font-semibold
-                      <%= active_staff_count >= 3 ?
-                        'bg-emerald-100 text-emerald-700' :
-                        'bg-amber-100 text-amber-700' %>">
-                      <%= active_staff_count %>/3
-                    </span>
-                  </div>
+                  <svg class="h-4 w-4 text-emerald-600 transition-transform duration-200 group-hover/stat:scale-110"
+                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                          d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm6 13v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
 
-                  <p class="mt-1 text-2xl font-bold text-slate-900">
-                    <%= active_staff_count %>
+                  <p class="text-base font-bold leading-5 text-slate-900 group-hover/stat:text-emerald-700">
+                    <%= active_staff_count %><span class="text-[10px] font-medium text-slate-400">/3</span>
                   </p>
 
-                  <p class="mt-1 text-xs text-slate-500">
-                    <%= total_staff_count %> staff registered ·
-                    <%= [3 - active_staff_count, 0].max %> more recommended
+                  <p class="text-[10px] font-medium text-slate-500 group-hover/stat:text-emerald-700">
+                    Staff
                   </p>
 
-                  <p class="mt-1 text-xs font-medium text-emerald-700">
-                    Click to manage staff →
-                  </p>
                 <% end %>
+
+                <%# Status %>
+                <div class="flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-center">
+
+                  <% if salon.deleted_at? %>
+                    <svg class="h-4 w-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18 18 6M6 6l12 12"/>
+                    </svg>
+                  <% elsif salon.approval_status == "approved" %>
+                    <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="m5 12 4 4L19 6"/>
+                    </svg>
+                  <% elsif salon.approval_status == "rejected" %>
+                    <svg class="h-4 w-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18 18 6M6 6l12 12"/>
+                    </svg>
+                  <% else %>
+                    <svg class="h-4 w-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9" stroke-width="2"/>
+                      <path stroke-linecap="round" stroke-width="2" d="M12 7v5l3 2"/>
+                    </svg>
+                  <% end %>
+
+                  <p class="max-w-full truncate text-[10px] font-bold leading-5 text-slate-900">
+                    <%= salon.deleted_at? ? "Deleted" : salon.approval_status.titleize %>
+                  </p>
+
+                  <p class="text-[10px] font-medium text-slate-500">
+                    Status
+                  </p>
+
+                </div>
+
               </div>
 
-              <div class="flex flex-col gap-2">
-                <%= link_to "Manage Salon", edit_salon_path(salon),
-                    class: "rounded-lg border border-violet-200 px-4 py-2.5 text-center text-sm font-semibold text-violet-700 transition hover:bg-violet-50" %>
+              <%# Staff Capacity Progress %>
+              <div class="mt-3">
 
-                <%= link_to "View Services", salon_services_path(salon),
-                    class: "rounded-lg border border-violet-200 px-4 py-2.5 text-center text-sm font-semibold text-violet-700 transition hover:bg-violet-50" %>
+                <div class="mb-2 flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-slate-600">
+                    Staff capacity
+                  </span>
 
-                <%= link_to "Add Service", new_salon_service_path(salon),
-                    class: "rounded-lg bg-violet-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-violet-700" %>
+                  <span class="text-[11px] font-semibold text-slate-500">
+                    <%= active_staff_count %> of 3 recommended
+                  </span>
+                </div>
 
-                <%= link_to "Manage Staff (#{active_staff_count})",
-                    salon_owner_salon_staff_members_path(salon),
-                    class: "rounded-lg bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-700" %>
+                <div class="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                       style="width: <%= staff_percentage %>%;">
+                  </div>
+                </div>
 
-                <%= link_to "View Appointments (#{appointment_count})", salon_owner_appointments_path(salon_id: salon.id), class: "rounded-lg border border-blue-200 px-4 py-2.5 text-center text-sm font-semibold text-blue-700 transition hover:bg-blue-50" %>
+                <p class="mt-2 text-[11px] text-slate-400">
+                  <%= total_staff_count %> staff registered
+                </p>
+
               </div>
-            </div>
+
+              <%# Card Actions %>
+              <div class="mt-auto pt-4">
+
+                <div class="flex items-center gap-2">
+
+                  <%# Manage Salon Button %>
+                  <%= link_to edit_salon_path(salon),
+                      style: "display:flex; flex:1; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:10px 12px; background-color:#98701C; color:#ffffff !important; border:1px solid #98701C; border-radius:12px; font-size:13px; font-weight:700; text-decoration:none !important; opacity:1;",
+                      onmouseover: "this.style.backgroundColor='#795812'; this.style.borderColor='#795812';",
+                      onmouseout: "this.style.backgroundColor='#98701C'; this.style.borderColor='#98701C';" do %>
+
+                    <span style="color:#ffffff !important; display:inline-block;">
+                      Manage Salon
+                    </span>
+
+                    <svg class="h-4 w-4 shrink-0 text-white"
+                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 12h14m-7-7 7 7-7 7"/>
+                    </svg>
+
+                  <% end %>
+
+                  <%# More Actions Dropdown %>
+                  <details class="group relative">
+
+                    <summary class="flex h-10 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition-all duration-200 hover:border-amber-300 hover:bg-amber-50 hover:text-[#98701C] hover:shadow-md active:scale-95 [&::-webkit-details-marker]:hidden">
+
+                      <svg class="h-5 w-5 transition-transform duration-200 group-open:rotate-90"
+                           fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="5" cy="12" r="1" stroke-width="2"/>
+                        <circle cx="12" cy="12" r="1" stroke-width="2"/>
+                        <circle cx="19" cy="12" r="1" stroke-width="2"/>
+                      </svg>
+
+                    </summary>
+
+                    <div class="absolute bottom-full right-0 z-20 mb-2 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl ring-1 ring-black/5">
+
+                      <%# View Services %>
+                      <%= link_to salon_services_path(salon),
+                          class: "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-amber-50 hover:text-[#98701C]" do %>
+                        <svg class="h-4 w-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <span>View Services</span>
+                      <% end %>
+
+                      <%# Add Service %>
+                      <%= link_to new_salon_service_path(salon),
+                          class: "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-amber-50 hover:text-[#98701C]" do %>
+                        <svg class="h-4 w-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/>
+                        </svg>
+                        <span>Add Service</span>
+                      <% end %>
+
+                      <%# Manage Staff %>
+                      <%= link_to salon_owner_salon_staff_members_path(salon),
+                          class: "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-700" do %>
+                        <svg class="h-4 w-4 shrink-0 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm6 13v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <span>Manage Staff</span>
+                      <% end %>
+
+                      <%# View Appointments %>
+                      <%= link_to salon_owner_appointments_path(salon_id: salon.id),
+                          class: "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700" do %>
+                        <svg class="h-4 w-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.8"/>
+                          <path stroke-linecap="round" stroke-width="1.8" d="M16 3v4M8 3v4M3 10h18"/>
+                        </svg>
+                        <span>View Appointments</span>
+                      <% end %>
+
+                      <%# Divider %>
+                      <div class="my-1 border-t border-slate-100"></div>
+
+                      <%# Delete Salon %>
+                      <%= button_to salon_path(salon),
+                          method: :delete,
+                          form: {
+                            class: "w-full",
+                            data: {
+                              turbo_confirm: "Delete #{salon.name} and all its appointments? This cannot be undone."
+                            }
+                          },
+                          class: "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50" do %>
+
+                        <svg class="h-4 w-4 shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6"/>
+                        </svg>
+
+                        <span>Delete Salon</span>
+
+                      <% end %>
+
+                    </div>
+
+                  </details>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          <% end %>
+
+        </div>
+
+      <% else %>
+
+        <%# Empty State %>
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+
+          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-[#98701C]">
+            <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                    d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+            </svg>
           </div>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-        <h3 class="text-lg font-semibold text-slate-900">No salons registered yet</h3>
-        <p class="mt-2 text-sm text-slate-500">
-          Add your first salon to start managing its services.
-        </p>
-        <%= link_to "Add Salon", new_salon_path,
-            class: "mt-4 inline-block rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700" %>
-      </div>
-    <% end %>
 
-  </section>
+          <h3 class="mt-5 text-xl font-bold text-slate-900">
+            No salons registered yet
+          </h3>
+
+          <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
+            Add your first salon to start managing services, appointments and staff.
+          </p>
+
+          <%= link_to new_salon_path,
+              class: "mt-6 inline-flex items-center justify-center rounded-xl border border-[#98701C] bg-[#98701C] px-6 py-3 text-sm font-semibold !text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#795812] hover:shadow-md" do %>
+            <span class="text-white">Add Your First Salon</span>
+          <% end %>
+
+        </div>
+
+      <% end %>
+
+    </section>
+
+  </main>
 </div>

@@ -1,6 +1,5 @@
-
 /* =========================================
-   NearMe Salon - Authentication Styles
+   NearMe Salon - Authentication Styles (Tailwind Theme Variables)
    Login and Sign Up
    ========================================= */
 
@@ -10,11 +9,12 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
+  /* Using theme gold/cream variables for the gradient */
   background: linear-gradient(
     135deg,
-    #f3e8ff 0%,
-    #fff7fc 50%,
-    #eaf7ff 100%
+    var(--color-violet-100) 0%,   /* Maps to #fdfbd4 (cream) */
+    #ffffff 50%,                  /* Pure white for the middle */
+    var(--color-purple-100) 100%  /* Maps to #fae9d6 (warm peach) */
   );
 }
 
@@ -23,16 +23,16 @@
   max-width: 520px;
   padding: 32px;
   background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #e9dff3;
+  border: 1px solid var(--color-gray-200);
   border-radius: 20px;
-  box-shadow: 0 15px 45px rgba(70, 40, 100, 0.10);
+  box-shadow: 0 15px 45px rgba(43, 33, 24, 0.10);
 }
 
 /* Brand and headings */
 
 .auth-brand {
   margin-bottom: 8px;
-  color: #5940ed;
+  color: var(--color-violet-600); /* Deep bronze */
   font-size: 22px;
   font-weight: 800;
   text-align: center;
@@ -40,7 +40,7 @@
 
 .auth-title {
   margin-bottom: 8px;
-  color: #1f2937;
+  color: var(--color-gray-900);
   font-size: 28px;
   font-weight: 750;
   line-height: 1.3;
@@ -49,7 +49,7 @@
 
 .auth-subtitle {
   margin-bottom: 24px;
-  color: #6b7280;
+  color: var(--color-gray-500);
   font-size: 14px;
   line-height: 1.5;
   text-align: center;
@@ -65,7 +65,7 @@
 .auth-label {
   display: block;
   margin-bottom: 7px;
-  color: #374151;
+  color: var(--color-gray-700);
   font-size: 14px;
   font-weight: 600;
 }
@@ -79,9 +79,9 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 13px;
-  color: #111827;
+  color: var(--color-gray-900);
   background: #ffffff;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--color-gray-300);
   border-radius: 9px;
   font-family: inherit;
   font-size: 14px;
@@ -89,13 +89,13 @@
 }
 
 .auth-input::placeholder {
-  color: #9ca3af;
+  color: var(--color-gray-400);
 }
 
 .auth-input:focus {
   outline: none;
-  border-color: #6545ed;
-  box-shadow: 0 0 0 3px rgba(101, 69, 237, 0.13);
+  border-color: var(--color-violet-600);
+  box-shadow: 0 0 0 3px rgba(138, 100, 22, 0.13);
 }
 
 .auth-input-wrap .auth-input {
@@ -108,7 +108,7 @@
   left: 13px;
   width: 18px;
   height: 18px;
-  color: #8b83a7;
+  color: var(--color-gray-400);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -129,14 +129,14 @@
   align-items: center;
   gap: 9px;
   margin: 5px 0 18px;
-  color: #4b5563;
+  color: var(--color-gray-600);
   font-size: 14px;
 }
 
 .auth-checkbox {
   width: 16px;
   height: 16px;
-  accent-color: #6545ed;
+  accent-color: var(--color-violet-600);
 }
 
 /* Primary button */
@@ -147,7 +147,7 @@
   min-height: 46px;
   padding: 12px 18px;
   color: #ffffff;
-  background: #6545ed;
+  background: var(--color-violet-600);
   border: 0;
   border-radius: 9px;
   font-family: inherit;
@@ -158,14 +158,14 @@
 }
 
 .auth-button:hover {
-  background: #5032d4;
+  background: var(--color-violet-700);
   transform: translateY(-1px);
 }
 
 .auth-button:focus-visible,
 .auth-link:focus-visible,
 .auth-google-button:focus-visible {
-  outline: 3px solid #a78bfa;
+  outline: 3px solid var(--color-violet-400);
   outline-offset: 3px;
 }
 
@@ -181,13 +181,13 @@
 }
 
 .auth-link {
-  color: #6043df;
+  color: var(--color-violet-600);
   font-weight: 600;
   text-decoration: none;
 }
 
 .auth-link:hover {
-  color: #4526c4;
+  color: var(--color-violet-700);
   text-decoration: underline;
 }
 
@@ -198,7 +198,7 @@
   align-items: center;
   gap: 12px;
   margin: 16px 0;
-  color: #9ca3af;
+  color: var(--color-gray-400);
   font-size: 12px;
 }
 
@@ -207,7 +207,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: #e5e7eb;
+  background: var(--color-gray-200);
 }
 
 .auth-google-button {
@@ -218,9 +218,9 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 16px;
-  color: #374151;
+  color: var(--color-gray-700);
   background: #ffffff;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--color-gray-300);
   border-radius: 9px;
   font-size: 14px;
   font-weight: 600;
@@ -229,7 +229,7 @@
 }
 
 .auth-google-button:hover {
-  background: #f9fafb;
+  background: var(--color-gray-50);
 }
 
 /* Footer */
@@ -237,8 +237,8 @@
 .auth-footer {
   margin-top: 24px;
   padding-top: 18px;
-  border-top: 1px solid #eee7f5;
-  color: #6b7280;
+  border-top: 1px solid var(--color-gray-100);
+  color: var(--color-gray-500);
   font-size: 14px;
   line-height: 1.6;
   text-align: center;

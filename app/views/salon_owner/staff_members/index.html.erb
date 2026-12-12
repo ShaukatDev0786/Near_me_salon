@@ -1,59 +1,113 @@
-
-<div class="mx-auto max-w-5xl p-6">
-  <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-bold">Manage Staff</h1>
-    <h1 class="text-2xl font-bold">
-      Manage Staff — <%= @salon.name %>
-    </h1>
-    <%= link_to "Add Staff Member",
-                new_salon_owner_salon_staff_member_path(@salon),
-                class: "rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700" %>
-  </div>
-
-  <% if @staff_members.any? %>
-    <div class="overflow-x-auto rounded-lg border">
-      <table class="w-full text-left">
-        <thead class="bg-gray-100">
-          <tr>
-            <th class="p-3">Name</th>
-            <th class="p-3">Phone</th>
-            <th class="p-3">Status</th>
-            <th class="p-3">Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <% @staff_members.each do |staff| %>
-            <tr class="border-t">
-              <td class="p-3"><%= staff.name %></td>
-              <td class="p-3"><%= staff.phone.presence || "—" %></td>
-              <td class="p-3"><%= staff.active? ? "Active" : "Inactive" %></td>
-              <td class="p-3">
-                <div class="flex flex-wrap gap-3">
-                  <%= link_to "Edit", edit_salon_owner_salon_staff_member_path(@salon, staff),
-                              class: "text-blue-600 hover:underline" %>
-
-                  <%= link_to "Working Hours",
-                              working_hours_salon_owner_salon_staff_member_path(@salon, staff),
-                              class: "text-green-700 hover:underline" %>
-
-                  <% if staff.active? %>
-                    <%= button_to "Deactivate",
-                                  salon_owner_salon_staff_member_path(@salon, staff),
-                                  method: :delete,
-                                  class: "text-red-600 hover:underline",
-                                  form: { data: { turbo_confirm: "Deactivate this staff member?" } } %>
-                  <% end %>
-                </div>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
+<div class="min-h-screen grid grid-rows-[auto_1fr_auto] bg-[#fbfaf7]">
+  <!-- Main Content Area -->
+  <main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    
+    <!-- Breadcrumb / Back Button -->
+    <div class="mb-6">
+      <%= link_to salon_owner_dashboard_path, class: "inline-flex items-center text-sm font-medium text-gray-500 hover:text-amber-600 transition-colors" do %>
+        <svg class="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to Salons Dashboard
+      <% end %>
     </div>
-  <% else %>
-    <p class="rounded-lg border border-dashed p-8 text-center text-gray-600">
-      No staff members have been added yet.
-    </p>
-  <% end %>
+
+    <!-- Header Section -->
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Manage Staff</h1>
+        <p class="mt-1 text-sm text-gray-500">View, edit, and manage the staff members for your salon.</p>
+      </div>
+      
+      <!-- FIXED BUTTON -->
+      <%= link_to new_salon_owner_salon_staff_member_path(@salon), class: "inline-flex items-center justify-center rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 transition-all duration-200" do %>
+        <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        Add Staff Member
+      <% end %>
+    </div>
+
+    <!-- NEW: Summary Cards to fill space -->
+    <% if @staff_members.any? %>
+      <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-gray-500">Total Staff</p>
+          <p class="mt-1 text-3xl font-bold text-gray-900"><%= @staff_members.count %></p>
+        </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-green-600">Active Staff</p>
+          <p class="mt-1 text-3xl font-bold text-gray-900"><%= @staff_members.count(&:active?) %></p>
+        </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-gray-400">Inactive Staff</p>
+          <p class="mt-1 text-3xl font-bold text-gray-900"><%= @staff_members.count { |s| !s.active? } %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Table Section -->
+    <% if @staff_members.any? %>
+      <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-gray-600">
+            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase font-semibold text-gray-500">
+              <tr>
+                <th scope="col" class="px-6 py-4">Name</th>
+                <th scope="col" class="px-6 py-4">Phone</th>
+                <th scope="col" class="px-6 py-4">Status</th>
+                <th scope="col" class="px-6 py-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <% @staff_members.each do |staff| %>
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                  <td class="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
+                    <%= staff.name %>
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4">
+                    <%= staff.phone.presence || "—" %>
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4">
+                    <% if staff.active? %>
+                      <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+                        Active
+                      </span>
+                    <% else %>
+                      <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
+                        Inactive
+                      </span>
+                    <% end %>
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-4 text-right">
+                    <div class="flex items-center justify-end gap-4">
+                      <%= link_to "Edit", edit_salon_owner_salon_staff_member_path(@salon, staff), class: "text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors" %>
+                      
+                      <%= link_to "Working Hours", working_hours_salon_owner_salon_staff_member_path(@salon, staff), class: "text-sm font-medium text-amber-600 hover:text-amber-800 transition-colors" %>
+
+                      <% if staff.active? %>
+                        <%= button_to "Deactivate", salon_owner_salon_staff_member_path(@salon, staff),
+                                      method: :delete,
+                                      class: "text-sm font-medium text-red-600 hover:text-red-800 transition-colors",
+                                      form: { data: { turbo_confirm: "Are you sure you want to deactivate this staff member?" } } %>
+                      <% end %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% else %>
+      <!-- Empty State -->
+      <div class="mt-8 rounded-xl border-2 border-dashed border-gray-300 bg-white p-12 text-center shadow-sm">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-semibold text-gray-900">No staff members</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by adding a new staff member to your salon.</p>
+      </div>
+    <% end %>
+  </main>
 </div>

@@ -76,3 +76,5 @@ group :test do
 end
 
 gem "devise", "~> 5.0"
+
+gem "rqrcode", "~> 3.2"

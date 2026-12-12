@@ -1,0 +1,53 @@
+<%= stylesheet_link_tag "today_board", "data-turbo-track": "reload" %>
+
+<div class="tb" data-controller="today-board"
+     data-today-board-url-value="<%= salon_owner_today_board_path(salon_id: @salon&.id, fragment: 1) %>"
+     data-today-board-per-page-value="6">
+
+  <aside class="tb-side">
+    <div data-today-board-target="next">
+      <%# filled from the board partial %>
+    </div>
+
+    <div class="tb-clock">
+      <span class="tb-label">Current time</span>
+      <time data-today-board-target="clock">--:--:--</time>
+      <span data-today-board-target="date"></span>
+    </div>
+
+    <div class="tb-scan">
+      <%# A QR code can pay only when the chosen salon has its own UPI ID. %>
+      <% upi = @salon&.try(:upi_id).presence %>
+      <% payload = upi ? "upi://pay?pa=#{upi.strip}&pn=#{ERB::Util.url_encode(@salon.name)}&cu=INR" : "Demo QR - payment is not set up yet" %>
+      <div class="tb-qr">
+        <%= RQRCode::QRCode.new(payload).as_svg(viewbox: true, standalone: true, module_size: 4, color: "2a201a").html_safe %>
+      </div>
+      <% if upi %>
+        <span>Scan to pay</span>
+        <small><%= upi %></small>
+      <% else %>
+        <span>Scan to pay (demo)</span>
+        <small><%= @salon ? "No UPI ID added for this salon" : "Choose a salon to show its payment QR" %></small>
+      <% end %>
+    </div>
+  </aside>
+
+  <section class="tb-main">
+    <header class="tb-head">
+      <div class="tb-marquee"><h1><%= @salon ? @salon.name : "All my salons" %></h1></div>
+      <div class="tb-tools">
+        <% if @salons.size > 1 %>
+          <%= form_with url: salon_owner_today_board_path, method: :get do %>
+            <%= select_tag :salon_id, options_for_select([["All salons", ""]] + @salons.map { |s| [s.name, s.id] }, @salon&.id),
+                  onchange: "this.form.requestSubmit()", "aria-label": "Choose salon" %>
+          <% end %>
+        <% end %>
+        <button type="button" data-action="today-board#fullscreen">Full screen</button>
+      </div>
+    </header>
+
+    <div data-today-board-target="board">
+      <%= render "board", board: @board %>
+    </div>
+  </section>
+</div>

@@ -1,11 +1,19 @@
+/* 1. Import your theme FIRST so Tailwind knows about your custom colors */
+@import "./theme.css";
+
+/* 2. Import Tailwind */
 @import "tailwindcss";
+
+/* 3. Import the rest of your stylesheets */
 @import "./auth.css";
 @import "./services.css";
 @import "./salon_appointments.css";
 @import "../stylesheets/home.css";
 
 
-/* Floating toast notifications */
+/* =========================================
+   Floating toast notifications
+   ========================================= */
 
 .toast-message {
   opacity: 0;
@@ -21,6 +29,10 @@
   width: 100%;
   transform-origin: left;
   animation: toast-countdown 3s linear forwards;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 @keyframes toast-enter {
